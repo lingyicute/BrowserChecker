@@ -1385,3 +1385,14 @@ test('denied WebGL 2 is skipped even when WebGL 1 is available', async () => {
     assert.deepEqual(attempts, name === 'TypeError' ? ['webgl2', 'webgl'] : ['webgl2']);
   }
 });
+
+test('CSS and script support queries require a boolean true', async () => {
+  for (const value of ['false', {}, 1, true]) {
+    const h = harness();
+    h.context.window.CSS.supports = h.context.HTMLScriptElement.supports = () => value;
+    const find = await detect(h);
+    for (const name of ['CSS Grid', 'CSS :has() 选择器', 'Import Maps', 'Speculation Rules API']) {
+      assert.equal(find(name).supported, value === true, name);
+    }
+  }
+});

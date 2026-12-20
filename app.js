@@ -436,7 +436,7 @@ const app = createApp({
     };
 
     const supportsCSS = (...args) => hasMethods(window.CSS, ['supports']) &&
-      !!window.CSS.supports(...args);
+      window.CSS.supports(...args) === true;
 
     // canPlayType 返回浏览器对具体媒体类型的判断，不代表已播放样本。
     const canPlay = (elementName, types) => {
@@ -567,7 +567,7 @@ const app = createApp({
         { name: 'View Transitions API', test: () => typeof document.startViewTransition === 'function' },
         { name: 'CSS light-dark()', test: () => supportsCSS('color: light-dark(white, black)') },
         { name: 'Speculation Rules API', skipOnIOS: true, test: () => typeof HTMLScriptElement !== 'undefined' &&
-          hasMethods(HTMLScriptElement, ['supports']) && !!HTMLScriptElement.supports('speculationrules') },
+          hasMethods(HTMLScriptElement, ['supports']) && HTMLScriptElement.supports('speculationrules') === true },
         // Baseline 2026 / ECMAScript 2026 新增能力：仅探测稳定、无需权限的接口，不执行导航或设备操作。
         { name: 'Navigation API', test: () => hasMethods(window.navigation, ['navigate', 'entries']) },
         { name: 'Math.sumPrecise()', test: () => typeof Math === 'object' && !!Math &&
@@ -626,7 +626,7 @@ const app = createApp({
           (typeof window.Element === 'function' && hasProperty(window.Element.prototype, 'onscrollend')) },
         { name: 'URLPattern API', test: () => typeof window.URLPattern === 'function' },
         { name: 'Import Maps', test: () => typeof HTMLScriptElement !== 'undefined' &&
-          hasMethods(HTMLScriptElement, ['supports']) && !!HTMLScriptElement.supports('importmap') },
+          hasMethods(HTMLScriptElement, ['supports']) && HTMLScriptElement.supports('importmap') === true },
         { name: 'OffscreenCanvas', test: () => typeof window.OffscreenCanvas === 'function' },
         { name: 'Web Crypto API', secure: true, test: () => hasMethods(window.crypto, ['getRandomValues', 'randomUUID']) &&
           hasMethods(window.crypto.subtle, ['digest', 'encrypt']) },
