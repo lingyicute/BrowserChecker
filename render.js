@@ -1,6 +1,6 @@
 // 由 node scripts/compile-template.cjs 生成，请修改 templates/app.html。
 window.browserCheckerRender = (function () {
-  const { createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, toDisplayString: _toDisplayString, normalizeStyle: _normalizeStyle, createTextVNode: _createTextVNode, renderList: _renderList, Fragment: _Fragment } = Vue
+  const { createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, toDisplayString: _toDisplayString, normalizeStyle: _normalizeStyle, createTextVNode: _createTextVNode, renderList: _renderList, Fragment: _Fragment, withMemo: _withMemo } = Vue
 
   return function render(_ctx, _cache) {
     return (_openBlock(), _createElementBlock(_Fragment, null, [
@@ -163,7 +163,7 @@ window.browserCheckerRender = (function () {
                   class: "block-item block-details"
                 }, [
                   _createElementVNode("h2", { id: "details-heading" }, "详细检测结果"),
-                  _createElementVNode("div", {
+                  _withMemo([_ctx.detectionResults], () => (_openBlock(), _createElementBlock("div", {
                     class: "detail-items-container",
                     tabindex: "0",
                     role: "region",
@@ -189,7 +189,7 @@ window.browserCheckerRender = (function () {
                         }, _toDisplayString(_ctx.getStatusText(item)), 3 /* TEXT, CLASS */)
                       ], 6 /* CLASS, STYLE */))
                     }), 128 /* KEYED_FRAGMENT */))
-                  ])
+                  ])), _cache, 0)
                 ]))
               : _createCommentVNode("v-if", true)
           ]))

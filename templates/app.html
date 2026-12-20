@@ -86,7 +86,7 @@
       <!-- 详细检测结果块 -->
       <div v-if="!detectionError" class="block-item block-details">
         <h2 id="details-heading">详细检测结果</h2>
-        <div class="detail-items-container" tabindex="0" role="region" aria-labelledby="details-heading">
+        <div v-memo="[detectionResults]" class="detail-items-container" tabindex="0" role="region" aria-labelledby="details-heading">
           <div class="detail-item" :class="{ 'detail-item-skipped': item.skipped }" v-for="(item, index) in detectionResults" :key="item.name" :style="{ animationDelay: `${Math.min(index, 12) * 0.03}s` }">
             <div class="detail-name">
               {{ item.name }}

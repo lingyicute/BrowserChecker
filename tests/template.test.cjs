@@ -24,12 +24,12 @@ test('the runtime favicon is local and the document suppresses external referrer
   assert.match(html, /<meta name="referrer" content="no-referrer">/);
 });
 
-test('results container renders beneath the fading loading overlay instead of leaving an empty gap', () => {
+function renderFixture() {
   const vm = require('node:vm');
   const Vue = require('vue');
   const window = { Vue };
   vm.runInNewContext(generate(), { Vue, window });
-  const vnode = window.browserCheckerRender({
+  const state = {
     isLoading: true,
     isFadingOut: true,
     detectionError: false,
@@ -52,9 +52,31 @@ test('results container renders beneath the fading loading overlay instead of le
     skipNotices: [],
     detectionResults: [],
     getStatusText: () => '支持'
-  }, []);
+  };
+  const cache = [];
+  return { state, render: () => window.browserCheckerRender(state, cache) };
+}
+
+test('results container renders beneath the fading loading overlay instead of leaving an empty gap', () => {
+  const vnode = renderFixture().render();
   const [overlay, container] = vnode.children;
   assert.equal(overlay.props['aria-hidden'], 'true');
   assert.match(overlay.props.class, /fade-out/);
   assert.equal(container.props.class, 'container content-loaded');
+});
+
+test('score frames reuse the details until the result list changes', () => {
+  const { state, render } = renderFixture();
+  let calls = 0;
+  state.getStatusText = () => { calls++; return '支持'; };
+  state.detectionResults = [{ name: 'Fetch API', supported: true }];
+  render();
+  assert.equal(calls, 1);
+  state.displayScore = 80;
+  state.isLoading = false;
+  render();
+  assert.equal(calls, 1);
+  state.detectionResults = [{ name: 'Promise', supported: true }];
+  render();
+  assert.equal(calls, 2);
 });
