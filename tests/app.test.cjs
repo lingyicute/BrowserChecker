@@ -1396,3 +1396,21 @@ test('CSS and script support queries require a boolean true', async () => {
     }
   }
 });
+
+test('policy names are enumerated once per detection but decisions remain feature-specific', async () => {
+  const h = harness();
+  let calls = 0;
+  let names = ['usb', 'payment'];
+  h.context.document.permissionsPolicy = {
+    features() { calls++; return names; },
+    allowsFeature: name => name !== 'usb'
+  };
+  const first = await detect(h);
+  assert.equal(first('WebUSB').skipped, true);
+  assert.equal(first('Payment Request API').skipped, false);
+  assert.equal(calls, 1);
+  names = [];
+  const second = await detect(h);
+  assert.equal(second('WebUSB').skipped, false);
+  assert.equal(calls, 2);
+});

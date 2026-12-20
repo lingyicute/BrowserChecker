@@ -188,7 +188,7 @@ const app = createApp({
     };
 
     // 安全上下文和网站来源是两个条件。本地文件可以是安全上下文。
-    const getSkipReason = (feature) => {
+    const getSkipReason = (feature, policyNames = {}) => {
       if (feature.siteOrigin && (isFileOrigin.value || isOpaqueOrigin.value)) {
         return isFileOrigin.value
           ? 'file:// 本地页面没有可用于该 API 的网站来源'
@@ -206,8 +206,10 @@ const app = createApp({
           const policy = optionalValue(document, property);
           try {
             if (!hasMethods(policy, ['features', 'allowsFeature'])) continue;
-            const known = policy.features();
+            const cached = policyNames[property];
+            const known = cached && cached.policy === policy ? cached.names : policy.features();
             if (!Array.isArray(known)) continue;
+            if (!cached || cached.policy !== policy) policyNames[property] = { policy, names: known };
             const isDenied = (name) => known.includes(name) && policy.allowsFeature(name) === false;
             if (anyPolicies.some(isDenied) ||
                 (feature.policiesAll && feature.policiesAll.length > 0 && feature.policiesAll.every(isDenied))) {
@@ -649,8 +651,10 @@ const app = createApp({
       ];
 
       // 检测每项功能并记录结果（支持异步检测）
+      // 每轮只缓存策略名称，仍逐项查询是否允许，并保留旧接口回退。
+      const policyNames = Object.create(null);
       const results = await Promise.all(features.map(async (feature) => {
-        const skipReason = getSkipReason(feature);
+        const skipReason = getSkipReason(feature, policyNames);
         if (skipReason) {
           return { name: feature.name, supported: false, skipped: true, reason: skipReason };
         }
