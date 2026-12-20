@@ -478,6 +478,7 @@ const app = createApp({
               const canvas = document.createElement('canvas');
               return typeof canvas.getContext === 'function' ? canvas.getContext(type) : null;
             } catch (e) {
+              if (type === 'webgl2' && e && (e.name === 'SecurityError' || e.name === 'NotAllowedError')) throw e;
               return null;
             }
           };

@@ -1361,3 +1361,22 @@ test('storage cleanup removes probe keys when post-write getItem throws and Inde
   assert.equal((await pending3).skipped, true);
   assert.equal(h3.timers.size, 0);
 });
+
+test('denied WebGL 2 is skipped even when WebGL 1 is available', async () => {
+  for (const name of ['SecurityError', 'NotAllowedError', 'TypeError']) {
+    const h = harness();
+    const attempts = [];
+    h.context.document.createElement = () => ({
+      getContext(type) {
+        attempts.push(type);
+        if (type === 'webgl2') throw { name };
+        return { getExtension: () => null };
+      }
+    });
+    const find = await detect(h);
+    const result = find('WebGL 2.0');
+    assert.equal(result.supported, false);
+    assert.equal(result.skipped, name !== 'TypeError', name);
+    assert.deepEqual(attempts, name === 'TypeError' ? ['webgl2', 'webgl'] : ['webgl2']);
+  }
+});
