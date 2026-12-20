@@ -562,7 +562,7 @@ const app = createApp({
         { name: 'MediaSession API', test: () => hasMethods(navigator.mediaSession, ['setActionHandler']) },
         { name: 'Credential Management API', secure: true, siteOrigin: true, test: () => hasMethods(navigator.credentials, ['get', 'create']) },
         // --- 针对 Chromium 120-150 新增的新特性检测 ---
-        { name: 'Popover API', test: () => 'popover' in HTMLElement.prototype &&
+        { name: 'Popover API', test: () => hasProperty(HTMLElement.prototype, 'popover') &&
           hasMethods(HTMLElement.prototype, ['showPopover', 'hidePopover', 'togglePopover']) },
         { name: 'View Transitions API', test: () => typeof document.startViewTransition === 'function' },
         { name: 'CSS light-dark()', test: () => supportsCSS('color: light-dark(white, black)') },

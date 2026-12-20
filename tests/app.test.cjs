@@ -975,7 +975,12 @@ test('Popover, CSS, Intl, URL, Speculation Rules and Screen Orientation reject i
   const noop = () => {};
   Object.assign(h.context.HTMLElement.prototype, { showPopover: noop, hidePopover: noop, togglePopover: noop });
   const find2 = await detect(h);
-  assert.equal(find2('Popover API').supported, true);
+  assert.equal(find2('Popover API').supported, false);
+  Object.defineProperty(h.context.HTMLElement.prototype, 'popover', {
+    get() { throw new TypeError('Illegal invocation'); }
+  });
+  const find3 = await detect(h);
+  assert.equal(find3('Popover API').supported, true);
 });
 
 test('non-callable API placeholders are not reported as usable capabilities', async () => {
